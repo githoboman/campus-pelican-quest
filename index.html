@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Pelican Campus Quest · Mountain View Open World</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F1218'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23FBBC05' stroke-width='4.5'/%3E%3Cpath d='M32 10A22 22 0 0 1 54 32' fill='none' stroke='%23EA4335' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M54 32A22 22 0 0 1 32 54' fill='none' stroke='%2334A853' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M10 32A22 22 0 0 1 32 10' fill='none' stroke='%234285F4' stroke-width='4.5' stroke-linecap='round'/%3E%3Crect x='23' y='20.8' width='18' height='22.4' rx='2.6' fill='%23C8CFD6'/%3E%3Crect x='25.2' y='23' width='13.6' height='17.2' rx='1.4' fill='%230F353C'/%3E%3Crect x='26.8' y='24.6' width='10.4' height='14' rx='0.9' fill='%23E8BE63'/%3E%3C/svg%3E">
+
+  <script id="elite-ct-origin-null-shim">
+    (function() {
+      const memStore = {};
+      const safeStorage = {
+        getItem: function(k) { return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : null; },
+        setItem: function(k, v) { memStore[k] = String(v); },
+        removeItem: function(k) { delete memStore[k]; },
+        clear: function() { for (const k in memStore) delete memStore[k]; }
+      };
+      const ensureSafeWebStorage = function(propName) {
+        let ok = false;
+        try {
+          const store = window[propName];
+          if (store) {
+            const testKey = "__ct_test__";
+            store.setItem(testKey, testKey);
+            store.removeItem(testKey);
+            ok = true;
+          }
+        } catch (_) {
+          ok = false;
+        }
+        if (!ok) {
+          try { Object.defineProperty(window, propName, { get: function() { return safeStorage; }, configurable: true }); } catch (_) {}
+          try {
+            if (typeof Window !== "undefined" && Window.prototype) {
+              Object.defineProperty(Window.prototype, propName, { get: function() { return safeStorage; }, configurable: true });
+            }
+          } catch (_) {}
+        }
+      };
+      ensureSafeWebStorage("localStorage");
+      ensureSafeWebStorage("sessionStorage");
+      try {
+        const origReplace = history.replaceState;
+        const origPush = history.pushState;
+        history.replaceState = function() { try { return origReplace.apply(this, arguments); } catch (_) {} };
+        history.pushState = function() { try { return origPush.apply(this, arguments); } catch (_) {} };
+      } catch (_) {}
+      try {
+        const params = new URLSearchParams(window.location.search || "");
+        if (params.get("hud") === "0" || params.get("clean") === "1") {
+          document.documentElement.classList.add("hud-hidden");
+        }
+        if (window.__virtualClock) {
+          document.documentElement.classList.add("is-virtual-clock");
+        }
+      } catch (_) {}
+    })();
+  </script>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js",
+        "three/": "./vendor/"
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="./inline_fonts.css">
+  <link rel="stylesheet" href="./styles.css">
+  <style id="campus-preloader-critical">
+    .campus-preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(920px 560px at 50% 24%, rgba(251, 188, 5, 0.16), transparent 68%),
+        radial-gradient(760px 520px at 24% 78%, rgba(66, 133, 244, 0.14), transparent 66%),
+        radial-gradient(680px 480px at 78% 76%, rgba(52, 168, 83, 0.10), transparent 64%),
+        linear-gradient(180deg, #101622 0%, #0B0F17 100%);
+      opacity: 1;
+      transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: auto;
+      user-select: none;
+    }
+    .campus-preloader.is-fading-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .preloader-card {
+      width: min(440px, calc(100vw - 48px));
+      padding: 32px 32px 28px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(22, 28, 38, 0.88) 0%, rgba(14, 18, 26, 0.92) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow:
+        0 28px 64px rgba(0, 0, 0, 0.52),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      color: #F8FAFC;
+      font-family: "Google Sans Flex", "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .is-software-renderer .preloader-card {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background: rgba(16, 21, 30, 0.96);
+    }
+    .preloader-mark-wrap {
+      width: 56px;
+      height: 56px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .preloader-pinwheel-svg {
+      width: 36px;
+      height: 36px;
+      animation: preloaderPinwheelSpin 3.4s linear infinite;
+      transform-origin: 50% 50%;
+    }
+    @keyframes preloaderPinwheelSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .preloader-title {
+      margin: 0;
+      font-family: "Google Sans Flex", "Space Grotesk", "Inter", system-ui, sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: #F8FAFC;
+    }
+    .preloader-subtitle {
+      margin: 6px 0 24px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      line-height: 1.4;
+      color: rgba(226, 232, 240, 0.76);
+    }
+    .preloader-bar-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      overflow: hidden;
+      position: relative;
+    }
+    .preloader-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #4285F4 0%, #EA4335 34%, #FBBC05 68%, #34A853 100%);
+      transition: width 140ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: width;
+    }
+    .preloader-meta-row {
+      width: 100%;
+      margin-top: 12px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .preloader-stage {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: rgba(226, 232, 240, 0.82);
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .preloader-pct {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: #F8FAFC;
+      min-width: 4ch;
+      text-align: right;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body class="campus-quest-hud">
+  <!-- Frame-1 Pure HTML/CSS/SVG Google Campus Pre-Loader (< 16ms first paint before heavy JS/GLB decode) -->
+  <div id="campus-preloader" class="campus-preloader" role="status" aria-live="polite" aria-label="Loading Pelican Campus Quest">
+    <div class="preloader-card">
+      <div class="preloader-mark-wrap" aria-hidden="true">
+        <svg class="preloader-pinwheel-svg" viewBox="0 0 64 64" fill="none">
+          <!-- 4-Color Gradient Canopy Origami Pinwheel / Noogler Propeller Mark -->
+          <path d="M32 32 L32 7 C42.5 7 49 14.5 44 24 Z" fill="#4285F4"/>
+          <path d="M32 32 L57 32 C57 42.5 49.5 49 40 44 Z" fill="#EA4335"/>
+          <path d="M32 32 L32 57 C21.5 57 15 49.5 20 40 Z" fill="#FBBC05"/>
+          <path d="M32 32 L7 32 C7 21.5 14.5 15 24 20 Z" fill="#34A853"/>
+          <circle cx="32" cy="32" r="5.2" fill="#E6EBF1" stroke="#0F172A" stroke-width="1.8"/>
+          <circle cx="32" cy="32" r="1.8" fill="#475569"/>
+        </svg>
+      </div>
+      <h1 class="preloader-title">Pelican Campus Quest</h1>
+      <p class="preloader-subtitle">Mountain View Campus · Gradient Canopy to Shoreline · Zama FHE &amp; Garage</p>
+      <div class="preloader-features-row" style="display:flex; justify-content:center; gap:6px; margin: 4px 0 10px; flex-wrap:wrap;">
+        <span style="font-size:10px; padding:2px 8px; border-radius:999px; background:rgba(56,189,248,0.18); border:1px solid rgba(56,189,248,0.45); color:#38BDF8; font-weight:700; letter-spacing:0.04em;">⚡ ZAMA FHEVM</span>
+        <span style="font-size:10px; padding:2px 8px; border-radius:999px; background:rgba(251,188,5,0.18); border:1px solid rgba(251,188,5,0.45); color:#FBBC05; font-weight:700; letter-spacing:0.04em;">🚲 GARAGE [G]</span>
+        <span style="font-size:10px; padding:2px 8px; border-radius:999px; background:rgba(52,168,83,0.18); border:1px solid rgba(52,168,83,0.45); color:#86EFAC; font-weight:700; letter-spacing:0.04em;">📦 COURIER QUEST</span>
+      </div>
+      <div class="preloader-bar-track" aria-hidden="true">
+        <div class="preloader-bar-fill" id="preloader-bar-fill"></div>
+      </div>
+      <div class="preloader-meta-row">
+        <span class="preloader-stage" id="preloader-stage">Loading Mountain View campus &amp; 3D assets…</span>
+        <span class="preloader-pct tabular-nums" id="preloader-pct">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="app" class="app-root">
+    <!-- Full-Bleed 100vw x 100vh 3D Mountain View Open-World Stage -->
+    <main class="stage-container" id="stage-container">
+      <canvas id="stage-canvas" class="stage-canvas" aria-label="Pelican Campus Quest 3D Mountain View Open World"></canvas>
+    </main>
+
+    <!-- Unoccluded Open-World Game HUD (>= 90% Viewport Clear, Pointer-Events: None Shell) -->
+    <div id="hud-root" class="hud-root">
+
+      <!-- 1. TOP-LEFT SUPERCLUSTER TPU 8i HUD PILL -->
+      <section class="hud-top-left glass-dock tabular-nums" id="supercluster-pill" aria-label="TPU 8i Supercluster Progress">
+        <div class="tpu-counter-row">
+          <!-- Custom Inline SVG Portrait-Aspect (1 : 1.24) TPU 8i Silicon Package Badge -->
+          <svg class="tpu-wafer-svg tpu-8i-svg" id="tpu-wafer-icon" width="22" height="27" viewBox="0 0 100 124" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="tpu8i-stiffener" x1="0" y1="0" x2="100" y2="124" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#E6EBF1"/>
+                <stop offset="48%" stop-color="#C8CFD6"/>
+                <stop offset="100%" stop-color="#A6B0BC"/>
+              </linearGradient>
+              <linearGradient id="tpu8i-gold-die" x1="20" y1="18" x2="80" y2="98" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F7DF97"/>
+                <stop offset="50%" stop-color="#E8BE63"/>
+                <stop offset="100%" stop-color="#C89538"/>
+              </linearGradient>
+              <linearGradient id="tpu8i-chiplet" x1="20" y1="20" x2="80" y2="98" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F0CF7B"/>
+                <stop offset="100%" stop-color="#D19E41"/>
+              </linearGradient>
+            </defs>
+            <!-- Brushed-Silver Rounded-Rect Stiffener Frame (1 : 1.24 Portrait) -->
+            <rect x="3" y="2.5" width="94" height="119" rx="8" fill="url(#tpu8i-stiffener)" stroke="#F8FAFC" stroke-opacity="0.62" stroke-width="2"/>
+            <!-- Subtle Bottom Bezel Laser-Etch Micro-Mark -->
+            <rect x="35" y="111.2" width="30" height="3.2" rx="1.6" fill="#1E293B" fill-opacity="0.58"/>
+            <!-- Deep-Teal (#0F353C) Recessed Package Substrate Window -->
+            <rect x="14" y="12.5" width="72" height="91.5" rx="4.2" fill="#0F353C" stroke="#082227" stroke-width="1.8"/>
+            <!-- Micro-SMD Substrate Capacitor Ticks -->
+            <rect x="29" y="15.4" width="5" height="1.8" rx="0.6" fill="#E8BE63" fill-opacity="0.55"/>
+            <rect x="66" y="15.4" width="5" height="1.8" rx="0.6" fill="#E8BE63" fill-opacity="0.55"/>
+            <rect x="29" y="99.4" width="5" height="1.8" rx="0.6" fill="#E8BE63" fill-opacity="0.55"/>
+            <rect x="66" y="99.4" width="5" height="1.8" rx="0.6" fill="#E8BE63" fill-opacity="0.55"/>
+            <!-- Champagne-Gold (#E8BE63) Silicon Core: 2 Vertical Central Dies -->
+            <rect x="31.2" y="19.5" width="18.0" height="77.5" rx="1.3" fill="url(#tpu8i-gold-die)"/>
+            <rect x="50.8" y="19.5" width="18.0" height="77.5" rx="1.3" fill="url(#tpu8i-gold-die)"/>
+            <line x1="31.6" y1="58.25" x2="68.4" y2="58.25" stroke="#785015" stroke-opacity="0.42" stroke-width="1.1"/>
+            <!-- 4 Left Side Chiplets -->
+            <rect x="21.0" y="19.5" width="8.5" height="17.9" rx="1.0" fill="url(#tpu8i-chiplet)"/>
+            <rect x="21.0" y="39.4" width="8.5" height="17.9" rx="1.0" fill="url(#tpu8i-chiplet)"/>
+            <rect x="21.0" y="59.2" width="8.5" height="17.9" rx="1.0" fill="url(#tpu8i-chiplet)"/>
+            <rect x="21.0" y="79.1" width="8.5" height="17.9" rx="1.0" fill="url(#tpu8i-chiplet)"/>
+            <!-- 4 Right Side Chiplets -->
+            <rect x="70.5" y="19.5" width="8.5" height="17.9" rx="1.0" fill="url(#tpu8i-chiplet)"/>
+            <rect x="70.5" y="39.4" width="8.5" height="17.9" rx="1.0" fill="url(#tpu8i-chiplet)"/>
+            <rect x="70.5" y="59.2" width="8.5" height="17.9" rx="1.0" fill="url(#tpu8i-chiplet)"/>
+            <rect x="70.5" y="79.1" width="8.5" height="17.9" rx="1.0" fill="url(#tpu8i-chiplet)"/>
+            <!-- Subtle Gold Specular Glint -->
+            <path d="M22 21H78" stroke="#FFFBEB" stroke-opacity="0.48" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+
+          <span class="tpu-count-value tabular-nums" id="tpu-count-value">0 / 16</span>
+          <span class="tpu-unit-label tabular-nums" id="tpu-unit-label">TPU 8i</span>
+          <span class="tpu-pop-badge tabular-nums" id="tpu-pop-badge" aria-hidden="true">+1</span>
+        </div>
+
+        <!-- 4px Segmented 4-Color Google Supercluster Power Bar (0% -> 100%) -->
+        <div class="supercluster-bar" id="supercluster-bar" aria-hidden="true">
+          <div class="sc-seg"><div class="sc-seg-fill sc-blue" id="sc-seg-0"></div></div>
+          <div class="sc-seg"><div class="sc-seg-fill sc-red" id="sc-seg-1"></div></div>
+          <div class="sc-seg"><div class="sc-seg-fill sc-yellow" id="sc-seg-2"></div></div>
+          <div class="sc-seg"><div class="sc-seg-fill sc-green" id="sc-seg-3"></div></div>
+        </div>
+
+        <div class="district-micro-row">
+          <span class="district-dot" id="district-dot" aria-hidden="true"></span>
+          <span class="district-tag" id="district-tag">Gradient Canopy</span>
+          <span class="cluster-pct-label tabular-nums" id="cluster-pct-label">0%</span>
+        </div>
+      </section>
+
+      <!-- 2. TOP-RIGHT 3 BREATHABLE FROSTED-GLASS PILL GROUPS (Mode · Chapters · Stage Utilities) -->
+      <header class="hud-top-right" id="hud-top-right" role="banner">
+        <div class="top-right-dock tabular-nums">
+          <!-- Pill Group 1 (Mode): Primary Auto-Pilot / Free Roam Toggle -->
+          <div class="hud-pill-group hud-pill-mode glass-dock tabular-nums" id="hud-pill-mode" role="group" aria-label="Playback Mode">
+            <button type="button" class="mode-toggle-btn active tabular-nums" id="btn-freeroam" data-demo-id="toggle-freeroam" data-state="free_roam" aria-pressed="false" title="Switch between Story Auto-Pilot and WASD Free Roam">
+              <svg class="btn-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon class="svg-mode-auto" points="5 3 19 12 5 21 5 3"></polygon>
+                <g class="svg-mode-roam">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+                </g>
+              </svg>
+              <span id="label-freeroam">Auto-Pilot</span>
+            </button>
+          </div>
+
+          <!-- Pill Group 2 (Chapters): Compact Segmented Story Chapter Rail -->
+          <nav class="hud-pill-group hud-pill-chapters segmented-well clip-switcher-well glass-dock tabular-nums" id="hud-pill-chapters" role="tablist" aria-label="Campus Districts">
+            <button type="button" class="seg-pill clip-pill active tabular-nums" role="tab" aria-selected="true" data-demo-id="play-all" data-state="play_all">Tour</button>
+            <button type="button" class="seg-pill clip-pill tabular-nums" role="tab" aria-selected="false" data-demo-id="clip-1" data-state="clip1">01 Gym</button>
+            <button type="button" class="seg-pill clip-pill tabular-nums" role="tab" aria-selected="false" data-demo-id="clip-2" data-state="clip2">02 Lawn</button>
+            <button type="button" class="seg-pill clip-pill tabular-nums" role="tab" aria-selected="false" data-demo-id="clip-3" data-state="clip3">03 T-Rex</button>
+            <button type="button" class="seg-pill clip-pill tabular-nums" role="tab" aria-selected="false" data-demo-id="clip-4" data-state="clip4">04 Ramp</button>
+            <button type="button" class="seg-pill clip-pill tabular-nums" role="tab" aria-selected="false" data-demo-id="clip-5" data-state="clip5">05 Shore</button>
+            <button type="button" class="seg-pill clip-pill zama-clip-pill tabular-nums" role="tab" aria-selected="false" data-demo-id="clip-zama" data-state="clip_zama" title="Jump to 3D Zama FHE Station Landmark">⚡ 06 Zama</button>
+          </nav>
+
+          <!-- Pill Group 3 (Stage Utilities): Director Camera Selector, X-Ray, Audio, Reset -->
+          <div class="hud-pill-group hud-pill-utilities hud-utility-cluster glass-dock tabular-nums" id="hud-pill-utilities" role="group" aria-label="Stage Utilities">
+            <div class="cam-dropdown-wrap" id="cam-dropdown-wrap">
+              <button type="button" class="util-btn cam-menu-btn tabular-nums" id="btn-cam-menu" data-demo-id="toggle-cam-menu" aria-expanded="false" aria-haspopup="true" aria-controls="cam-popover" title="Camera Angle [C]">
+                <kbd class="keycap keycap-sm">C</kbd>
+                <span id="label-cam-active">Director</span>
+                <span class="cam-caret" aria-hidden="true">▾</span>
+              </button>
+              <div class="cam-popover glass-dock" id="cam-popover" hidden>
+                <div class="segmented-well cam-switcher-well" role="tablist" aria-label="Camera View">
+                  <button type="button" class="seg-pill cam-pill active" role="tab" aria-selected="true" data-demo-id="cam-cinema" data-cam="cinema">Director</button>
+                  <button type="button" class="seg-pill cam-pill" role="tab" aria-selected="false" data-demo-id="cam-chase" data-cam="chase">Chase</button>
+                  <button type="button" class="seg-pill cam-pill" role="tab" aria-selected="false" data-demo-id="cam-drivetrain" data-cam="drivetrain">Macro</button>
+                  <button type="button" class="seg-pill cam-pill" role="tab" aria-selected="false" data-demo-id="cam-overhead" data-cam="overhead">Aerial</button>
+                </div>
+              </div>
+            </div>
+
+            <span class="pill-group-divider" aria-hidden="true"></span>
+
+            <button type="button" class="util-btn tabular-nums" id="btn-xray" data-demo-id="toggle-xray" data-state="xray" aria-pressed="false" aria-label="Toggle Drivetrain X-Ray" title="Toggle Drivetrain X-Ray [X]">
+              <kbd class="keycap keycap-sm">X</kbd>
+              <span>X-Ray</span>
+            </button>
+
+            <button type="button" class="util-btn zama-hub-btn tabular-nums" id="btn-zama-hub" data-demo-id="toggle-zama" aria-pressed="false" aria-label="Open Zama FHE Sepolia Confidential Gaming Hub" title="Zama FHEVM Sepolia Hub [Z]">
+              <kbd class="keycap keycap-sm keycap-zama">Z</kbd>
+              <span class="zama-nav-text">Zama FHE</span>
+            </button>
+
+            <button type="button" class="util-btn garage-btn tabular-nums" id="btn-garage" data-demo-id="toggle-garage" aria-pressed="false" aria-label="Open Bike Garage & Tuning" title="Bike Garage [G]">
+              <kbd class="keycap keycap-sm">G</kbd>
+              <span>Garage</span>
+            </button>
+
+            <button type="button" class="util-btn util-icon-btn" id="btn-audio" data-demo-id="toggle-audio" aria-pressed="false" aria-label="Toggle Music and Sound" title="Toggle Music &amp; Sound">
+              <svg class="btn-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <g class="svg-audio-off">
+                  <line x1="22" y1="9" x2="16" y2="15"></line>
+                  <line x1="16" y1="9" x2="22" y2="15"></line>
+                </g>
+                <g class="svg-audio-on">
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </g>
+              </svg>
+            </button>
+
+            <button type="button" class="util-btn util-icon-btn" id="btn-reset" data-demo-id="action-reset" aria-label="Reset Quest" title="Reset Quest">
+              <svg class="btn-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                <polyline points="3 3 3 8 8 8"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- 3. SUBTLE KINETIC EVENT MICRO-CALLOUT (Hidden When Idle) -->
+      <div class="event-callout glass-dock is-hidden" id="event-callout" role="status" aria-live="polite" hidden>
+        <span class="event-callout-dot" id="event-callout-dot" aria-hidden="true"></span>
+        <span class="event-callout-text tabular-nums" id="event-callout-text">SLOW MOTION</span>
+      </div>
+
+      <!-- 4. COLLAPSIBLE DRIVETRAIN X-RAY 2D POLAR & PEDAL LINKAGE CARD -->
+      <aside class="xray-telemetry-card glass-dock is-hidden" id="xray-telemetry-card" aria-label="Drivetrain X-Ray Telemetry" hidden>
+        <div class="xray-card-header">
+          <div class="xray-card-title-group">
+            <span class="xray-card-title">Drivetrain X-Ray</span>
+            <span class="xray-card-code tabular-nums" id="xray-card-code">44T:16T</span>
+          </div>
+          <button type="button" class="xray-close-btn" id="btn-close-xray" data-demo-id="close-xray" aria-label="Close Drivetrain X-Ray">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="xray-canvas-stage">
+          <canvas
+            id="xray-polar-canvas"
+            class="xray-polar-canvas"
+            width="628"
+            height="312"
+            aria-label="2D Polar Torque Envelope and Pedal Linkage"
+          ></canvas>
+        </div>
+
+        <!-- Cyclist Telemetry Strip (Strictly <= 4 Tabular Cells) -->
+        <div class="xray-metrics-grid">
+          <div class="xray-metric-cell">
+            <span class="xray-metric-label">RATIO</span>
+            <span class="xray-metric-value tabular-nums" id="xray-ratio">44:16 · 2.75x</span>
+          </div>
+          <div class="xray-metric-cell">
+            <span class="xray-metric-label">POWER</span>
+            <span class="xray-metric-value tabular-nums" id="xray-power">168 W</span>
+          </div>
+          <div class="xray-metric-cell">
+            <span class="xray-metric-label">SLOPE</span>
+            <span class="xray-metric-value tabular-nums" id="xray-slope">+0.0°</span>
+          </div>
+          <div class="xray-metric-cell">
+            <span class="xray-metric-label">CADENCE</span>
+            <span class="xray-metric-value xray-metric-accent tabular-nums" id="xray-ik-err">48 RPM</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 4B. ZAMA FHEVM SEPOLIA CONFIDENTIAL GAMING MODAL -->
+      <aside class="zama-hub-modal glass-dock is-hidden" id="zama-hub-modal" aria-label="Zama FHEVM Sepolia Confidential Gaming Hub" hidden>
+        <div class="zama-modal-header">
+          <div class="zama-brand">
+            <div class="zama-icon-shield" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <circle cx="12" cy="11" r="2.5"></circle>
+              </svg>
+            </div>
+            <div>
+              <div class="zama-title-row">
+                <h2 class="zama-title">ZAMA FHEVM CONFIDENTIAL HUB</h2>
+                <span class="zama-network-badge">Sepolia 11155111</span>
+              </div>
+              <p class="zama-subtitle">Zama Season 5 Special Bounty: Confidential Gaming · ERC-7984 cUSDT</p>
+            </div>
+          </div>
+          <button type="button" class="zama-close-btn" id="btn-close-zama" aria-label="Close Zama Hub">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Wallet / Mode Status Strip -->
+        <div class="zama-status-strip">
+          <div class="zama-status-left">
+            <span class="zama-status-dot is-live" id="zama-status-dot"></span>
+            <span class="zama-status-mode" id="zama-status-mode">Arcade Guest (Zero-Friction FHE)</span>
+            <span class="zama-account-label tabular-nums" id="zama-account-label">0x...</span>
+          </div>
+          <div class="zama-status-actions">
+            <button type="button" class="zama-btn-sm" id="btn-zama-connect-wallet">Connect Sepolia Wallet</button>
+            <button type="button" class="zama-btn-sm is-hidden" id="btn-zama-disconnect-wallet">Disconnect</button>
+          </div>
+        </div>
+
+        <!-- Encrypted Vault Cards Grid -->
+        <div class="zama-vault-grid">
+          <!-- Card 1: Encrypted TFLOPS Compute Power -->
+          <div class="zama-vault-card">
+            <div class="zama-card-head">
+              <span class="zama-card-label">CONFIDENTIAL COMPUTE POWER</span>
+              <span class="zama-cipher-badge">euint32</span>
+            </div>
+            <div class="zama-cipher-row">
+              <span class="zama-cipher-label">Ciphertext Handle:</span>
+              <code class="zama-cipher-text tabular-nums" id="zama-tflops-cipher">0x7f4e829a3c10f...</code>
+            </div>
+            <div class="zama-clear-value-row">
+              <span class="zama-vault-val tabular-nums" id="zama-tflops-val">••••••••</span>
+              <span class="zama-vault-unit">TFLOPS</span>
+            </div>
+            <div class="zama-card-footer">
+              <span class="zama-enc-status" id="zama-tflops-status">🔒 Encrypted under Zama FHE Key</span>
+            </div>
+          </div>
+
+          <!-- Card 2: Encrypted cUSDT Rewards -->
+          <div class="zama-vault-card">
+            <div class="zama-card-head">
+              <span class="zama-card-label">CONFIDENTIAL USD REWARDS</span>
+              <span class="zama-cipher-badge">ERC-7984</span>
+            </div>
+            <div class="zama-cipher-row">
+              <span class="zama-cipher-label">Ciphertext Handle:</span>
+              <code class="zama-cipher-text tabular-nums" id="zama-cusdt-cipher">0x3a8c19bf08ea2...</code>
+            </div>
+            <div class="zama-clear-value-row">
+              <span class="zama-vault-val tabular-nums" id="zama-cusdt-val">••••••••</span>
+              <span class="zama-vault-unit">cUSDT</span>
+            </div>
+            <div class="zama-card-footer">
+              <span class="zama-enc-status" id="zama-cusdt-status">🔒 Private Balance on Sepolia</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Action Rail -->
+        <div class="zama-action-rail">
+          <button type="button" class="zama-action-btn primary-action" id="btn-zama-decrypt">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+            </svg>
+            <span id="label-zama-decrypt">Decrypt Vault with FHE Key</span>
+          </button>
+
+          <button type="button" class="zama-action-btn secondary-action" id="btn-zama-mint-cusdt">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span>Mint Decrypted cUSDT</span>
+          </button>
+
+          <button type="button" class="zama-action-btn secondary-action" id="btn-zama-roll-mystery">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="20" rx="4"></rect>
+              <circle cx="8" cy="8" r="1.5"></circle>
+              <circle cx="16" cy="16" r="1.5"></circle>
+              <circle cx="12" cy="12" r="1.5"></circle>
+            </svg>
+            <span>Roll FHE Mystery Cache</span>
+          </button>
+        </div>
+
+        <!-- Fairness & Cryptographic Architecture Accordion / Details -->
+        <div class="zama-fairness-strip">
+          <div class="zama-fairness-col">
+            <span class="zama-strip-heading">Provable Odds (Public)</span>
+            <div class="zama-odds-tags">
+              <span class="zama-odd-tag common">Common 50%</span>
+              <span class="zama-odd-tag rare">Rare 30%</span>
+              <span class="zama-odd-tag epic">Epic 15%</span>
+              <span class="zama-odd-tag leg">Legendary 5%</span>
+            </div>
+          </div>
+          <div class="zama-fairness-col">
+            <span class="zama-strip-heading">Verifiable Fairness (Private)</span>
+            <span class="zama-fairness-desc">Rolls &amp; yields are generated with <code>TFHE.rand()</code>. State is invisible to MEV bots.</span>
+          </div>
+          <div class="zama-fairness-col contract-link-col">
+            <span class="zama-strip-heading">Sepolia Contract</span>
+            <a href="https://sepolia.etherscan.io/address/0x7d3DaC5890b44647A7cE6CC4f1e0A16c90Fa11e8" target="_blank" rel="noopener noreferrer" class="zama-contract-link">
+              0x7d3D...11e8 ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- Real-Time FHE Transaction & Decryption Terminal Log -->
+        <div class="zama-terminal-wrap">
+          <div class="zama-terminal-header">
+            <span>FHEVM CRYPTOGRAPHIC ACTIVITY STREAM</span>
+            <span class="zama-terminal-badge" id="zama-log-count">0 txs</span>
+          </div>
+          <div class="zama-terminal-body" id="zama-terminal-body">
+            <div class="zama-log-entry info">
+              <span class="zama-log-time">[BOOT]</span>
+              <span class="zama-log-tag">[ZAMA FHEVM]</span>
+              <span class="zama-log-msg">Sepolia Confidential Gaming initialized. Ready for encrypted TPU hunt.</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- FHE Ephemeral Holographic Cipher Toast -->
+      <div class="fhe-toast glass-dock is-hidden" id="fhe-toast" role="status" aria-live="polite" hidden>
+        <span class="fhe-toast-dot" aria-hidden="true"></span>
+        <div class="fhe-toast-content">
+          <span class="fhe-toast-title" id="fhe-toast-title">ZAMA FHE ENCRYPTION VERIFIED</span>
+          <span class="fhe-toast-msg tabular-nums" id="fhe-toast-msg">Wafer #01 · Ciphertext: 0x7f4e... · +10 cUSDT</span>
+        </div>
+      </div>
+
+      <!-- 4C. STUNT COMBO & TRICK SCORE BANNER -->
+      <div class="stunt-combo-banner glass-dock is-hidden" id="stunt-combo-banner" role="status" aria-live="polite" hidden>
+        <div class="stunt-spark" aria-hidden="true">⚡</div>
+        <div class="stunt-info">
+          <span class="stunt-trick-title tabular-nums" id="stunt-trick-title">360 BEAK WHIP</span>
+          <span class="stunt-points-val tabular-nums" id="stunt-points-val">+650 PTS</span>
+        </div>
+        <span class="stunt-multiplier-badge tabular-nums" id="stunt-multiplier-badge">x2.0 COMBO</span>
+      </div>
+
+      <!-- 4D. CAMPUS SECURITY BUGDROID PURSUIT ALERT -->
+      <aside class="security-heat-card glass-dock is-hidden" id="security-heat-card" aria-label="Campus Security Bugdroid Pursuit" hidden>
+        <div class="security-header">
+          <div class="security-siren" id="security-siren-indicator" aria-hidden="true">
+            <span class="siren-led red"></span>
+            <span class="siren-led blue"></span>
+          </div>
+          <div class="security-titles">
+            <span class="security-alert-tag">BUGDROID PATROL PURSUIT</span>
+            <span class="security-stars" id="security-stars">★☆☆</span>
+          </div>
+        </div>
+        <div class="security-meter-wrap">
+          <div class="security-meter-track">
+            <div class="security-meter-fill" id="security-heat-bar" style="width: 35%;"></div>
+          </div>
+          <span class="security-meter-val tabular-nums" id="security-heat-val">35% HEAT</span>
+        </div>
+        <div class="security-footer">
+          <span class="security-tip" id="security-status-tip">Break line-of-sight &gt; 48m to evade!</span>
+        </div>
+      </aside>
+
+      <!-- 4E. CAMPUS COURIER MISSION HUD CARD -->
+      <aside class="courier-mission-card glass-dock is-hidden" id="courier-mission-card" aria-label="Campus Courier Mission" hidden>
+        <div class="courier-card-head">
+          <div class="courier-tag-group">
+            <span class="courier-badge">📦 CAMPUS COURIER</span>
+            <span class="courier-status-badge" id="courier-status-badge">IN TRANSIT</span>
+          </div>
+          <button type="button" class="courier-abort-btn" id="btn-courier-abort" title="Cancel Delivery">✕</button>
+        </div>
+        <div class="courier-title-row">
+          <span class="courier-mission-title" id="courier-mission-title">MK Espresso Rush</span>
+        </div>
+        <div class="courier-meters-grid">
+          <div class="courier-meter-col">
+            <div class="meter-head">
+              <span class="meter-label">PAYLOAD INTEGRITY</span>
+              <span class="meter-num tabular-nums" id="courier-integrity-val">100%</span>
+            </div>
+            <div class="meter-track">
+              <div class="meter-fill" id="courier-integrity-bar" style="width: 100%;"></div>
+            </div>
+          </div>
+          <div class="courier-meter-col">
+            <div class="meter-head">
+              <span class="meter-label">REMAINING TIME</span>
+              <span class="meter-num tabular-nums" id="courier-timer-val">50.0s</span>
+            </div>
+            <div class="meter-track">
+              <div class="meter-fill timer-fill" id="courier-timer-bar" style="width: 100%;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="courier-destination-strip">
+          <span class="courier-dest-icon">📍</span>
+          <span class="courier-dest-label" id="courier-dest-label">Deliver to Android Matcha Bar (84m)</span>
+        </div>
+      </aside>
+
+      <!-- 4F. MYSTERY CIPHER VAULT PROXIMITY CARD -->
+      <aside class="mystery-puzzle-card glass-dock is-hidden" id="mystery-puzzle-card" aria-label="FHE Mystery Cipher Vault" hidden>
+        <div class="puzzle-card-header">
+          <div class="puzzle-vault-icon">🔐</div>
+          <div>
+            <span class="puzzle-vault-tag">FHE CIPHER VAULT DETECTED</span>
+            <h3 class="puzzle-vault-title" id="puzzle-vault-title">Stan's Secret Dino Vault</h3>
+          </div>
+        </div>
+        <p class="puzzle-vault-clue" id="puzzle-vault-clue">Guarded behind Stan's tail and the pink flamingo perimeter</p>
+        <div class="puzzle-card-actions">
+          <button type="button" class="puzzle-unlock-btn" id="btn-unlock-puzzle">
+            <kbd class="keycap keycap-sm">P</kbd>
+            <span>Decrypt &amp; Claim on Sepolia</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- 4G. BIKE GARAGE & CUSTOM TUNING MODAL -->
+      <aside class="bike-garage-modal glass-dock is-hidden" id="bike-garage-modal" aria-label="Mountain View Bike Garage & Tuning" hidden>
+        <div class="garage-modal-header">
+          <div class="garage-brand">
+            <div class="garage-icon-shield" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FBBC05" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="18.5" cy="17.5" r="3.5"></circle>
+                <circle cx="5.5" cy="17.5" r="3.5"></circle>
+                <circle cx="15" cy="5" r="1"></circle>
+                <path d="M12 17.5V14l-3-3 4-3 2 3h2"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="garage-title-row">
+                <h2 class="garage-title">MOUNTAIN VIEW BIKE GARAGE</h2>
+                <span class="garage-badge">4 Prototypes</span>
+              </div>
+              <p class="garage-subtitle">Customize ride physics, trick multipliers and cryptographic paint finishes</p>
+            </div>
+          </div>
+          <button type="button" class="garage-close-btn" id="btn-close-garage" aria-label="Close Garage">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Garage Prototype Cards Grid -->
+        <div class="garage-bikes-grid" id="garage-bikes-grid">
+          <!-- Populated dynamically via ui.js with real-time stats -->
+        </div>
+
+        <!-- Powder Coat & Quick Mission Strip -->
+        <div class="garage-footer-strip">
+          <div class="garage-swatches-col">
+            <span class="garage-footer-label">CUSTOM POWDER COAT:</span>
+            <div class="garage-swatches" id="garage-swatches">
+              <button type="button" class="swatch-dot active" data-color="#EA4335" style="background:#EA4335;" title="Google Cardinal Red"></button>
+              <button type="button" class="swatch-dot" data-color="#38BDF8" style="background:#38BDF8;" title="Electric Cyan"></button>
+              <button type="button" class="swatch-dot" data-color="#34A853" style="background:#34A853;" title="Android Green"></button>
+              <button type="button" class="swatch-dot" data-color="#FBBC05" style="background:#FBBC05;" title="Google Yellow"></button>
+              <button type="button" class="swatch-dot" data-color="#0F172A" style="background:#0F172A;" title="Obsidian Carbon"></button>
+            </div>
+          </div>
+          <div class="garage-missions-col">
+            <span class="garage-footer-label">QUICK DISPATCH:</span>
+            <button type="button" class="garage-dispatch-btn" id="btn-start-courier-quick">
+              <span>Start MK Espresso Rush</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 5. BOTTOM-LEFT LIVE OPEN-WORLD CAMPUS RADAR MINIMAP (Compact & Expandable) -->
+      <aside class="campus-minimap-card glass-dock" id="campus-minimap-card" aria-label="Mountain View Campus Radar">
+        <div class="minimap-header">
+          <div class="minimap-title-group">
+            <span class="minimap-compass-n">N</span>
+            <span class="minimap-title">CAMPUS RADAR</span>
+          </div>
+          <div class="minimap-header-actions">
+            <button type="button" class="minimap-expand-btn" id="btn-expand-minimap" data-demo-id="expand-minimap" aria-expanded="false" aria-label="Expand Campus Map" title="Expand Campus Map">
+              <svg class="btn-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <g class="svg-map-expand">
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <polyline points="9 21 3 21 3 15"></polyline>
+                  <line x1="21" y1="3" x2="14" y2="10"></line>
+                  <line x1="3" y1="21" x2="10" y2="14"></line>
+                </g>
+                <g class="svg-map-shrink">
+                  <polyline points="4 14 10 14 10 20"></polyline>
+                  <polyline points="20 10 14 10 14 4"></polyline>
+                  <line x1="14" y1="10" x2="21" y2="3"></line>
+                  <line x1="3" y1="21" x2="10" y2="14"></line>
+                </g>
+              </svg>
+            </button>
+            <button type="button" class="minimap-toggle-btn" id="btn-toggle-minimap" data-demo-id="toggle-minimap" aria-expanded="true" aria-label="Toggle Campus Radar" title="Toggle Campus Radar [M]">
+              <kbd class="keycap keycap-sm">M</kbd>
+            </button>
+          </div>
+        </div>
+
+        <div class="minimap-stage" id="minimap-stage">
+          <canvas
+            id="campus-minimap-canvas"
+            class="campus-minimap-canvas"
+            width="336"
+            height="336"
+            title="Click a landmark to jump or enter Free Roam"
+          ></canvas>
+        </div>
+
+        <div class="minimap-legend tabular-nums" id="minimap-legend" aria-label="Map Legend">
+          <span class="map-leg-item">
+            <svg class="map-leg-tpu8i" width="9" height="11" viewBox="0 0 25 31" fill="none" aria-hidden="true">
+              <rect x="0.8" y="0.8" width="23.4" height="29.4" rx="2.6" fill="#C8CFD6"/>
+              <rect x="3.2" y="3.0" width="18.6" height="23.6" rx="1.4" fill="#0F353C"/>
+              <rect x="5.2" y="5.0" width="14.6" height="19.6" rx="0.9" fill="#E8BE63"/>
+              <line x1="12.5" y1="5.2" x2="12.5" y2="24.4" stroke="#0F353C" stroke-width="1.0"/>
+              <line x1="7.8" y1="5.2" x2="7.8" y2="24.4" stroke="#0F353C" stroke-opacity="0.65" stroke-width="0.8"/>
+              <line x1="17.2" y1="5.2" x2="17.2" y2="24.4" stroke="#0F353C" stroke-opacity="0.65" stroke-width="0.8"/>
+            </svg>
+            <span class="tabular-nums">TPU 8i</span>
+          </span>
+          <span class="map-leg-item"><span class="map-leg-dot dot-mk" aria-hidden="true"></span><span class="leg-label-compact">MK</span><span class="leg-label-expanded">MK Café</span></span>
+          <span class="map-leg-item"><span class="map-leg-dot dot-waymo" aria-hidden="true"></span><span>Waymo</span></span>
+          <span class="map-leg-item map-leg-expanded-only"><span class="map-leg-line line-plaza" aria-hidden="true"></span><span>Promenade</span></span>
+        </div>
+      </aside>
+
+      <!-- 6. BOTTOM-RIGHT SPEEDOMETER, TACTILE ACTIONS & IP-SAFE KEYCAPS -->
+      <footer class="hud-bottom-right" id="hud-bottom-right" role="contentinfo">
+        <!-- Single-Unit Tabular MPH Speedometer Pill -->
+        <div class="speedometer-pill glass-dock tabular-nums" id="speedometer-pill" aria-label="Speedometer">
+          <span class="speed-mph-val tabular-nums" id="speed-mph-val">0</span>
+          <span class="speed-mph-unit">MPH</span>
+        </div>
+
+        <!-- Tactile Action Pills + Clean Keyboard Keycap Legend (Consistent [Keycap] + [Label]) -->
+        <div class="actions-dock glass-dock">
+          <button type="button" class="action-pill" id="btn-hop" data-demo-id="bunny-hop" title="Bunny-Hop [Space]">
+            <kbd class="keycap">Space</kbd>
+            <span>Hop</span>
+          </button>
+
+          <button type="button" class="action-pill" id="btn-ring-bell" data-demo-id="ring-bell" title="Ring Silver GBike Bell [B]">
+            <kbd class="keycap">B</kbd>
+            <span>Bell</span>
+          </button>
+
+          <button type="button" class="action-pill" id="btn-noogler-hat" data-demo-id="toggle-noogler-hat" aria-pressed="false" title="Toggle Noogler Propeller Hat [H]">
+            <kbd class="keycap">H</kbd>
+            <span>Hat</span>
+          </button>
+
+          <button type="button" class="action-pill" id="btn-garage-action" data-demo-id="toggle-garage" title="Open Custom Bike Garage [G]">
+            <kbd class="keycap">G</kbd>
+            <span>Garage</span>
+          </button>
+
+          <span class="actions-divider" aria-hidden="true"></span>
+
+          <div class="keycap-legend" aria-label="Keyboard Controls">
+            <span class="legend-pair"><kbd class="keycap">WASD</kbd><span class="legend-label">Steer</span></span>
+            <span class="legend-sep" aria-hidden="true">·</span>
+            <span class="legend-pair"><kbd class="keycap">M</kbd><span class="legend-label">Map</span></span>
+            <span class="legend-sep" aria-hidden="true">·</span>
+            <span class="legend-pair"><kbd class="keycap">G</kbd><span class="legend-label">Garage</span></span>
+            <span class="legend-sep" aria-hidden="true">·</span>
+            <span class="legend-pair"><kbd class="keycap keycap-zama">Z</kbd><span class="legend-label">Zama FHE</span></span>
+          </div>
+        </div>
+      </footer>
+
+    </div>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
